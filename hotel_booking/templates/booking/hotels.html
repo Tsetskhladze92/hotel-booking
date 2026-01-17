@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/booking/hotels.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Hotels</title>
+</head>
+<body>
+<nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}">HOME</a></li>
+            <li><a href="{% url 'hotels' %}" class="{% if request.resolver_match.url_name == 'hotels' %}active{% endif %}">HOTELS</a></li>
+            <li><a href="{% url 'rooms' %}">ROOMS</a></li>
+
+                 {% if user.is_authenticated %}
+                    <li><a href="{% url 'booked_rooms' %}">MY RESERVATIIONS</a></li>
+                <div class="welc-logout"> 
+                <a href="{% url 'profile' %}" class="welcome-text">Welcome!
+                    {% if user.profile.image and user.profile.image.name %} 
+                    <img class="prof-img" src="{{ user.profile.image.url }}" alt="{{ user.username }}">
+                    {% else %}
+                     <img class="prof-img" src="{% static 'profile_pics/default.jpg' %}" alt="{{ user.username }}">
+                    {% endif %}
+                </a>
+                <li>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-links logout" type="submit">LOGOUT</button>
+                    </form>
+                </li>  
+                </div>
+            {% else %}
+                <li><a href="{% url 'login' %}">LOGIN</a></li>
+                <li><a href="{% url 'register' %}">REGISTER</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="content">
+    <h1 class="gradient-text">HOTELS</h1>
+
+    <form class="filter-form" method="GET" action="{% url 'hotels' %}">
+        <select name="city">
+            <option value="">-- All hotels --</option>
+            {% for city in cities %}
+                <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>
+                    {{ city }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit">FILTER</button>
+    </form>
+
+<div class="hotel-cards">
+    {% if hotels %}
+        {% for hotel in hotels %}
+            <div class="hotel card">
+                {% if hotel.image %}
+                    <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}">
+                {% else %}
+                    <img src="{% static 'images/no_image_available.png' %}" alt="No image">
+                {% endif %}
+                <div class="hotel-content">
+                    <h3>{{ hotel.name }}</h3>
+                    <p>Location: {{ hotel.location }}</p>
+                     <a href="{% url 'room_detail' pk=hotel.first_room_pk %}">View room</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Hotel not found.</p>
+    {% endif %}
+</div>
+
+
+{% if is_paginated %}
+  <nav>
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ query_params }}"> &laquo;</a>
+        </li>
+      {% endif %}
+
+      {% for page_num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_num == page_obj.number %}active{% endif %}">
+          <a class="page-link" href="?page={{ page_num }}&{{ query_params }}">{{ page_num }}</a>
+        </li>
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ query_params }}"> &raquo;</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+
+
+
+
+</div>
+    <footer class="footer-container">
+            <div class="footer-cont">
+                <h4>Contact us.</h4>
+                <p>📞 +995 599 123 456</p>
+                <p>📧 info@bookinghotel.ge</p>
+            </div>
+        <div class="footer-bottom">
+            <div class="social-icons">
+                <a href="https://www.facebook.com/YourPage" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/YourPage" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://twitter.com/YourPage" target="_blank"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.youtube.com/YourChannel" target="_blank"><i class="fab fa-youtube"></i></a>
+                <a href="mailto:info@bookinghotel.ge"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p>© {{ now.year }} BookingHotel.</p>
+        </div>
+    </footer>
+</body>
+</html>

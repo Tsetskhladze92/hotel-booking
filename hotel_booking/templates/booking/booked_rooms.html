@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/booking/booked_rooms.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Booked_rooms</title>
+</head>
+<body>
+     <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}" >HOME</a></li>
+            <li><a href="{% url 'hotels' %}">HOTELS</a></li>
+            <li><a href="{% url 'rooms' %}" >ROOMS</a></li>
+
+                 {% if user.is_authenticated %}
+                    <li><a href="{% url 'booked_rooms' %}" class="{% if request.resolver_match and request.resolver_match.url_name == 'booked_rooms' %}active{% endif %}">
+                        MY RESERVATIIONS</a></li>
+                <div class="welc-logout"> 
+                <a href="{% url 'profile' %}" class="welcome-text">Welcome!
+                    {% if user.profile.image and user.profile.image.name %} 
+                    <img class="prof-img" src="{{ user.profile.image.url }}" alt="{{ user.username }}">
+                    {% else %}
+                     <img class="prof-img" src="{% static 'profile_pics/default.jpg' %}" alt="{{ user.username }}">
+                    {% endif %}
+                </a>
+                <li>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-links logout" type="submit">LOGOUT</button>
+                    </form>
+                </li>  
+                </div>
+            {% else %}
+                <li><a href="{% url 'login' %}">LOGIN</a></li>
+                <li><a href="{% url 'register' %}">REGISTER</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+ <div class="content">
+
+    <h1>MY RESERVATIONS</h1>
+
+    <div class="booked-filter">
+    <form method="get" action="{% url 'booked_rooms' %}">
+        <label for="location">FILTER BY CITY</label>
+        <select name="location" id="location" onchange="this.form.submit()">
+            <option value="">All</option>
+            {% for loc in locations %}
+                <option value="{{ loc }}" {% if request.GET.location == loc %}selected{% endif %}>
+                    {{ loc }}
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+    </div>
+
+
+    <div class="booked-cont">
+        {% if bookings %}
+        <table class="booked-table">
+            <thead>
+                <tr>
+                    <th>Hotel</th>
+                    <th>Room Type</th>
+                    <th>Price</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Stumari</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Total Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.room.hotel.name }}</td>
+                    <td>{{ booking.room.room_type }}</td>
+                    <td>{{ booking.room.price_per_night }}</td>
+                    <td>{{ booking.check_in }}</td>
+                    <td>{{ booking.check_out }}</td>
+                    <td>{{ booking.guest_name }}</td>
+                    <td>{{ booking.guest_email }}</td>
+                    <td>{{ booking.guest_phone }}</td>
+
+                    <td>
+                        {% if booking.is_checked %}
+                            Confirmed
+                        {% else %}
+                            Waiting
+                        {% endif %}
+                    </td>
+                    <td>{{ booking.total_price }} $</td>
+                    <td><a class="cancel-link" href="{% url 'booking_cancel' booking.id %}">CANCEL RESERVATION</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+       
+        {% else %}
+            <p>There are no reservations.</p>
+        {% endif %}
+
+    </div> 
+
+
+
+</div>
+
+    <footer class="footer-container">
+            <div class="footer-cont">
+                <h4>Contact us.</h4>
+                <p>📞 +995 599 123 456</p>
+                <p>📧 info@bookinghotel.ge</p>
+            </div>
+        <div class="footer-bottom">
+            <div class="social-icons">
+                <a href="https://www.facebook.com/YourPage" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/YourPage" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://twitter.com/YourPage" target="_blank"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.youtube.com/YourChannel" target="_blank"><i class="fab fa-youtube"></i></a>
+                <a href="mailto:info@bookinghotel.ge"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p>© {{ now.year }} BookingHotel.</p>
+        </div>
+    </footer>
+
+
+   
+</body>
+</html>

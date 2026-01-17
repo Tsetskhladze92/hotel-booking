@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="{% static 'css/accounts/login.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}">HOME</a></li>
+            <li><a href="{% url 'hotels' %}">HOTELS</a></li>
+            <li><a href="{% url 'rooms' %}">ROOMS</a></li>
+
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'booked_rooms' %}">MY RESERVATIONS</a></li>
+                <li><a href="{% url 'logout' %}">LOGOUT</a></li>
+                <li class="welcome-text">Welcome, {{ user.username }}!</li>
+            {% else %}
+                <li><a href="{% url 'login' %}"  class=" login-active {% if request.resolver_match.url_name == 'login' %}active{% endif %}">LOGIN</a></li>
+                <li><a href="{% url 'register' %}">REGISTER</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    <div class="content">
+
+<div class="login-div">
+    {% if form.errors %}
+        <p style="color: red;">Username or password is incorrect.</p>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" class="login-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <span class="error-msg">{{ field.errors|striptags }}</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="login-button">LOGIN</button>
+    </form>
+
+    <p class="quest-log">
+        Don't have an account?
+        <a href="{% url 'register' %}" class="regist-lint">Register</a>
+    </p>
+    <p>
+        <a href="{% url 'password_reset' %}" class="quest-log">Forgot your password?</a>
+    </p>
+ </div>
+
+
+
+    </div>
+    <footer class="footer-container">
+            <div class="footer-cont">
+                <h4>Contact us.</h4>
+                <p>📞 +995 599 123 456</p>
+                <p>📧 info@bookinghotel.ge</p>
+            </div>
+        <div class="footer-bottom">
+            <div class="social-icons">
+                <a href="https://www.facebook.com/YourPage" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/YourPage" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://twitter.com/YourPage" target="_blank"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.youtube.com/YourChannel" target="_blank"><i class="fab fa-youtube"></i></a>
+                <a href="mailto:info@bookinghotel.ge"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p>© {{ now.year }} BookingHotel.</p>
+    </footer>
+</body>
+</html>

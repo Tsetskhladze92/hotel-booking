@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ room.get_room_type_display }} - {{ room.hotel.name }}</title>
+    <link rel="stylesheet" href="{% static 'css/booking/booking_form.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}">HOME</a></li>
+            <li><a href="{% url 'hotels' %}">HOTELS</a></li>
+            <li><a href="{% url 'rooms' %}">ROOMS</a></li>
+                 {% if user.is_authenticated %}
+                    <li><a href="{% url 'booked_rooms' %}">MY RESERVATIIONS</a></li>
+                <div class="welc-logout"> 
+                <a href="{% url 'profile' %}" class="welcome-text">Welcome!
+                    {% if user.profile.image and user.profile.image.name %} 
+                    <img class="prof-img" src="{{ user.profile.image.url }}" alt="{{ user.username }}">
+                    {% else %}
+                     <img class="prof-img" src="{% static 'profile_pics/default.jpg' %}" alt="{{ user.username }}">
+                    {% endif %}
+                </a>
+                <li>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-links logout" type="submit">LOGOUT</button>
+                    </form>
+                </li>  
+                </div>
+            {% else %}
+                <li><a href="{% url 'login' %}">LOGIN</a></li>
+                <li><a href="{% url 'register' %}">REGISTER</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+<div class="content">
+
+
+<div class="booking-cont">
+    <div>
+    {% if room.image %}
+        <img src="{{ room.image.url }}" alt="{{ room.room_type }}">
+    {% endif %}
+    </div>
+
+    <div class="reservation-form">
+    {% if user.is_authenticated %}
+        <h3>BOOKING FORM</h3>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.room.as_hidden }}
+
+            <div class="form-group">
+                <label for="{{ form.guest_name.id_for_label }}">Username:</label>
+                {{ form.guest_name }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.guest_email.id_for_label }}">Email:</label>
+                {{ form.guest_email }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.guest_phone.id_for_label }}">Phone:</label>
+                {{ form.guest_phone }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.check_in.id_for_label }}">Check-in:</label>
+                <input type="date" name="{{ form.check_in.name}}" id="{{ form.check_in.id_for_label }}" value="{{ form.check_in.value|default_if_none: ''}">
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.check_out.id_for_label }}">Check-out:</label>
+                <input type="date" name="{{ form.check_out.name}}" id="{{ form.check_out.id_for_label }}" value="{{ form.check_out.value|default_if_none: ''}">
+            </div>
+
+            <button type="submit" class="reserve-btn">RESERVATION</button>
+        </form>
+        {% else %}
+        <p class="login-warning">Required for booking<a href="{% url 'login' %}">Login</a>.</p>
+        {% endif %}
+    </div>
+</div>
+    
+</div>
+    <footer class="footer-container">
+            <div class="footer-cont">
+                <h4>Contact us.</h4>
+                <p>📞 +995 599 123 456</p>
+                <p>📧 info@bookinghotel.ge</p>
+            </div>
+        <div class="footer-bottom">
+            <div class="social-icons">
+                <a href="https://www.facebook.com/YourPage" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/YourPage" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://twitter.com/YourPage" target="_blank"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.youtube.com/YourChannel" target="_blank"><i class="fab fa-youtube"></i></a>
+                <a href="mailto:info@bookinghotel.ge"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p>© {{ now.year }} BookingHotel.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

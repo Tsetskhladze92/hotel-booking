@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/accounts/profile.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Profile</title>
+</head>
+<body>
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}"  >HOME</a></li>
+            <li><a href="{% url 'hotels' %}" >HOTELS</a></li>
+            <li><a href="{% url 'rooms' %}" >ROOMS</a></li>
+
+                 {% if user.is_authenticated %}
+                    <li><a href="{% url 'booked_rooms' %}">MY RESERVATIIONS</a></li>
+                <div class="welc-logout"> 
+                <a href="{% url 'profile' %}" class="welcome-text {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                    Welcome!
+                    {% if user.profile.image and user.profile.image.name %} 
+                    <img class="prof-img" src="{{ user.profile.image.url }}" alt="{{ user.username }}">
+                    {% else %}
+                     <img class="prof-img" src="{% static 'profile_pics/default.jpg' %}" alt="{{ user.username }}">
+                    {% endif %}
+                </a>
+                <li>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-links logout" type="submit">LOGOUT</button>
+                    </form>
+                </li>  
+                </div>
+            {% else %}
+                <li><a href="{% url 'login' %}">LOGIN</a></li>
+                <li><a href="{% url 'register' %}">REGISTER</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    <div class="content">
+
+
+    <div class="message-cont">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">
+                        {{ message }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+
+    <div class="prof_cont">
+        <div class="prof_hdr">
+            {% if user.profile.image and user.profile.image.name != "default.jpg" %}
+            <img class="prof-img" src="{{ user.profile.image.url }}" alt="{{ user.username }}">
+            {% endif %}
+            <h2>Profile: {{ user.username }}</h2>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+           {% csrf_token %}
+            
+            <fieldset class="form-group">
+                <legend>User Information</legend>
+
+                <div class="form-group">
+                    <label for="id_username">Username:</label>
+                    <input type="text" id="id_username" name="username" value="{{ user.username }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_email">Email:</label>
+                    <input type="email" id="id_email" name="email" value="{{ user.email }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_first_name">First Name:</label>
+                    <input type="text" id="id_first_name" name="first_name" value="{{ user.first_name }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="id_last_name">Last Name:</label>
+                    <input type="text" id="id_last_name" name="last_name" value="{{ user.last_name }}">
+                </div>
+            </fieldset>
+
+            <fieldset class="form-group">
+                <legend>Profile Update</legend>
+
+                <div class="form-group">
+                    <label for="id_phone_number">Phone Number:</label>
+                    <input type="text" id="id_phone_number" name="phone_number" value="{{ user.profile.phone_number }}">
+
+                    <label for="id_image">Profile Image:</label>
+                    <input type="file" id="id_image" name="image">
+                
+                <div class="del-img">
+                {% if user.profile.image and user.profile.image.name != "default.jpg" %}
+                    <input type="checkbox" id="id_delete_image" name="delete_image" class="delete-checkbox">
+                    <label for="id_delete_image">Remove current image</label>
+                {% endif %}
+                </div>
+            </fieldset>
+             <div class="">
+                {{ u_form.new_password.label_tag }}
+                {{ u_form.new_password }}
+                {% if u_form.new_password.help_text %}
+                   <small class="form-text text-muted">
+                {{ u_form.new_password.help_text }}
+                   </small>
+                {% endif %}
+             </div>
+
+                <button class="update-btn" type="submit">Update</button>
+            </div>
+        </form>
+    </div>
+
+
+
+    
+    </div>
+    <footer class="footer-container">
+            <div class="footer-cont">
+                <h4>Contact us.</h4>
+                <p>📞 +995 599 123 456</p>
+                <p>📧 info@bookinghotel.ge</p>
+            </div>
+      
+        <div class="footer-bottom">
+            <div class="social-icons">
+                <a href="https://www.facebook.com/YourPage" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/YourPage" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://twitter.com/YourPage" target="_blank"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.youtube.com/YourChannel" target="_blank"><i class="fab fa-youtube"></i></a>
+                <a href="mailto:info@bookinghotel.ge"><i class="fas fa-envelope"></i></a>
+            </div>
+
+            <p>© {{ now.year }} BookingHotel.</p>
+    </footer>
+
+</body>
+</html>

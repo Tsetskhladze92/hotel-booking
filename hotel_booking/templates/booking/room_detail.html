@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ room.room_type }} - DETAILS</title>
+    <link rel="stylesheet" href="{% static 'css/booking/room-detail.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+    <nav class="navbar">
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}">HOME</a></li>
+            <li><a href="{% url 'hotels' %}">HOTELS</a></li>
+            <li><a href="{% url 'rooms' %}">ROOMS</a></li>
+
+                 {% if user.is_authenticated %}
+                    <li><a href="{% url 'booked_rooms' %}">MY RESERVATIIONS</a></li>
+                <div class="welc-logout"> 
+                <a href="{% url 'profile' %}" class="welcome-text">Welcome!
+                    {% if user.profile.image and user.profile.image.name %} 
+                    <img class="prof-img" src="{{ user.profile.image.url }}" alt="{{ user.username }}">
+                    {% else %}
+                     <img class="prof-img" src="{% static 'profile_pics/default.jpg' %}" alt="{{ user.username }}">
+                    {% endif %}
+                </a>
+                <li>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-links logout" type="submit">LOGOUT</button>
+                    </form>
+                </li>  
+                </div>
+            {% else %}
+                <li><a href="{% url 'login' %}">LOGIN</a></li>
+                <li><a href="{% url 'register' %}">REGISTER</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+ <div class="content">
+    
+    <h1 class="gradient-text">{{ room.hotel.name }}</h1>
+
+    <div class="room-detail">
+        <img src="{{ room.image.url }}" alt="{{ room.room_type }}">
+
+        <div class="div-content">
+        <div class="">
+        <h3>Hotel: {{ room.hotel.name }}</h3>
+        <p>Location: {{ room.hotel.location }}</p>
+        <p>Price: {{ room.price_per_night }} ₾</p>
+        <p>Description: {{ room.get_room_type_display }}</p>
+    
+       
+        {% if user.is_authenticated %}
+            <a class="rsrvtn" href="{% url 'booking_add' %}?room_id={{ room.id }}">Click To Reservation</a>
+        {% else %}
+            <p>Please log in to make a <a href="{% url 'login' %}?next={{ request.path }}" class="reservation-link">reservation</a>.</p>
+        {% endif %}
+        </div>
+       
+        <div>
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'togle_favorite' room.id %}">
+                {% csrf_token %}
+                <button class="fav-btn" type="submit">
+                    {% if room in favorite_rooms %}
+                        remove from favorite ❌
+                    {% else %}
+                        select as favorite room ✅
+                    {% endif %}
+                </button>
+           </form>
+        {% endif %}
+        </div>
+        </div>
+    </div>
+
+   
+ </div>
+    <footer class="footer-container">
+        <div class="footer-cont">
+            <h4>Contact us.</h4>
+            <p>📞 +995 599 123 456</p>
+            <p>📧 info@bookinghotel.ge</p>
+        </div>
+    <div class="footer-bottom">
+         <div class="social-icons">
+            <a href="https://www.facebook.com/YourPage" target="_blank"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.instagram.com/YourPage" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://twitter.com/YourPage" target="_blank"><i class="fab fa-twitter"></i></a>
+            <a href="https://www.youtube.com/YourChannel" target="_blank"><i class="fab fa-youtube"></i></a>
+            <a href="mailto:info@bookinghotel.ge"><i class="fas fa-envelope"></i></a>
+        </div>
+        <p>© {{ now.year }} BookingHotel.</p>
+</footer>
+
+
+</body>
+</html>
